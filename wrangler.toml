@@ -1,0 +1,7 @@
+name = "kafi-channels-public"
+main = "worker.js"
+compatibility_date = "2026-12-14"
+
+[[kv_namespaces]]
+binding = "PLAYLISTS"
+id = "REPLACE_WITH_PUBLIC_KV_NAMESPACE_ID"
