@@ -1,0 +1,14 @@
+{
+  "project": "KaFi Public Channels",
+  "maxPlaylistIds": 999,
+  "routes": {
+    "cartoon": "/live/cartoon.m3u",
+    "numberedPlaylist": "/live/playlist-{id}.m3u",
+    "channel": "/live/{playlist-id}/{channel-id}.m3u8"
+  },
+  "storage": {
+    "provider": "Cloudflare KV",
+    "binding": "PLAYLISTS"
+  },
+  "status": "awaiting-real-playlists-and-channel-records"
+}
