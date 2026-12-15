@@ -23,20 +23,21 @@ export default {
       const isCartoon = Boolean(playlistMatch[2]);
       const key = isCartoon ? "playlist:cartoon" : `playlist:${playlistId}`;
 
-      let body = env.PLAYLISTS ? await env.PLAYLISTS.get(key) : null;
+      // The repository file is authoritative, so every playlist commit is reflected here.
+      const path = isCartoon ? "cartoon" : `playlist-${playlistId}`;
+      const source = `https://raw.githubusercontent.com/Kafi-1/Channels-pb/main/live/${path}.m3u`;
+      const upstream = await fetch(source, {
+        headers: { "user-agent": "KaFi-Channel-Worker/1.0" },
+        cf: { cacheTtl: 60, cacheEverything: true }
+      });
+      let body = upstream.ok ? await upstream.text() : null;
 
-      // Keep the repository playlist usable without manually copying it into KV.
+      // Use KV only as a fallback if the repository file cannot be fetched.
+      if (body == null && env.PLAYLISTS) {
+        body = await env.PLAYLISTS.get(key);
+      }
       if (body == null) {
-        const path = isCartoon ? "cartoon" : `playlist-${playlistId}`;
-        const source = `https://raw.githubusercontent.com/Kafi-1/Channels-pb/main/live/${path}.m3u`;
-        const upstream = await fetch(source, {
-          headers: { "user-agent": "KaFi-Channel-Worker/1.0" },
-          cf: { cacheTtl: 60, cacheEverything: true }
-        });
-        if (!upstream.ok) {
-          return new Response("Playlist not found", { status: upstream.status === 404 ? 404 : 502 });
-        }
-        body = await upstream.text();
+        return new Response("Playlist not found", { status: upstream.status === 404 ? 404 : 502 });
       }
 
       return new Response(request.method === "HEAD" ? null : body, {
