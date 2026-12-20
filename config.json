@@ -10,5 +10,11 @@
     "provider": "Cloudflare KV",
     "binding": "PLAYLISTS"
   },
-  "status": "awaiting-real-playlists-and-channel-records"
+  "status": "github-playlists-enabled",
+  "features": [
+    "GitHub-backed playlists",
+    "Worker channel routes",
+    "HLS manifest rewriting",
+    "same-origin HLS segment proxy"
+  ]
 }

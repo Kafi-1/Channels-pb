@@ -1,20 +1,42 @@
 # KaFi Public Channels
 
-Public playlist Worker scaffold for KaFi.
+GitHub-hosted M3U playlists served by a Cloudflare Worker.
 
-## Routes
-- `/live/cartoon.m3u`
-- `/live/playlist-1.m3u` through `/live/playlist-999.m3u`
+## Add a playlist
+
+Create a file in `live/`, for example `live/playlist-2.m3u`, using standard M3U/HLS syntax:
+
+```m3u
+#EXTM3U
+#EXTINF:-1 tvg-id="ExampleHD" tvg-name="Example HD" group-title="Entertainment",Example HD
+https://example.com/live/example/index.m3u8
+```
+
+Then deploy the Worker. The playlist is available at:
+
+- `/live/playlist-2.m3u`
 - `/live/{playlist-id}/{channel-id}.m3u8`
 
+The existing routes include `/live/cartoon.m3u` and `/live/playlist-1.m3u` through `/live/playlist-999.m3u`.
+
+Channel IDs come from `tvg-id`, or from `tvg-name`/the channel title when `tvg-id` is absent. Examples:
+
+- `tvg-id="ExampleHD"` -> `/live/2/examplehd.m3u8`
+- `tvg-name="Example HD"` -> `/live/2/example-hd.m3u8`
+
+The Worker rewrites playlist entries to its own channel routes, loads each upstream HLS manifest, rewrites nested M3U URLs, and proxies matching-origin segments.
+
 ## Cloudflare setup
+
 1. Create a Workers KV namespace.
-2. Set the namespace binding name to `PLAYLISTS`.
+2. Bind it as `PLAYLISTS` in `wrangler.toml` or the Cloudflare dashboard.
 3. Replace the placeholder KV namespace ID in `wrangler.toml`.
-4. Add playlist text using keys such as `playlist:1` and `playlist:cartoon`.
-5. Add channel records using keys such as `channel:1:channel-id` with JSON value `{"url":"https://example.com/index.m3u8"}`.
+4. Deploy with Wrangler.
 
-This repository currently contains placeholders only. No real channel URLs or secrets are included.
+KV is optional fallback storage. GitHub files under `live/` are authoritative.
 
-## Important
-This initial Worker returns the upstream HLS response directly. Nested playlist rewriting, segment proxying, and production hardening are not implemented yet.
+Optional environment variables:
+
+- `GITHUB_OWNER` (default `Kafi-1`)
+- `GITHUB_REPO` (default `Channels-pb`)
+- `GITHUB_BRANCH` (default `main`)
