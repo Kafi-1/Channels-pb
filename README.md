@@ -45,3 +45,17 @@ Optional environment variables:
 - `GITHUB_OWNER` (default `Kafi-1`)
 - `GITHUB_REPO` (default `Channels-pb`)
 - `GITHUB_BRANCH` (default `main`)
+
+
+## Automatic deployment and validation
+
+Every push to `main` that changes `live/**`, `worker.js`, `worker.test.mjs`, `wrangler.toml`, or this workflow runs the validation tests and then deploys the Worker to Cloudflare.
+
+Before deployment, add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `CLOUDFLARE_API_TOKEN` — a Cloudflare API token with permission to edit Workers and deploy the Worker.
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account ID that owns the Worker.
+
+The workflow fails early with a clear message if either secret is missing. Tests run before deployment, so a failing test prevents a broken Worker from being deployed.
+
+The Worker keeps the existing GitHub-backed playlist architecture. GitHub files under `live/` remain authoritative; Cloudflare KV remains optional fallback storage.
