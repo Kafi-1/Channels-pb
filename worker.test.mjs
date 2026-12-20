@@ -34,3 +34,15 @@ https://channels.example.workers.dev/live/2/examplehd.m3u8
 `
   );
 });
+
+
+test("parseM3u supports dotted tvg-id values and stable channel routes", () => {
+  const source = `#EXTM3U
+#EXTINF:-1 tvg-id="BBC.One.HD" tvg-name="BBC One HD",BBC One HD
+https://example.com/bbc/index.m3u8
+`;
+  const channels = parseM3u(source);
+  assert.equal(channels[0].id, "bbc.one.hd");
+  const rewritten = rewritePlaylist(source, "1", "https://channels.example.workers.dev");
+  assert.match(rewritten, /\/live\/1\/bbc\.one\.hd\.m3u8/);
+});
