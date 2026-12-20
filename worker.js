@@ -192,7 +192,7 @@ export default {
       });
     }
 
-    const channelMatch = url.pathname.match(/^\/live\/([1-9]\d{0,2}|cartoon)\/([a-zA-Z0-9_-]+)\.m3u8$/i);
+    const channelMatch = url.pathname.match(/^\/live\/([1-9]\d{0,2}|cartoon)\/([a-zA-Z0-9._-]+)\.m3u8$/i);
     if (channelMatch) {
       const [, playlistId, channelId] = channelMatch;
       const channelUrl = await findChannel(playlistId.toLowerCase(), channelId.toLowerCase(), env);
