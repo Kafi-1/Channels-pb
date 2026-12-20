@@ -31,7 +31,12 @@ The Worker rewrites playlist entries to its own channel routes, loads each upstr
 1. Create a Workers KV namespace.
 2. Bind it as `PLAYLISTS` in `wrangler.toml` or the Cloudflare dashboard.
 3. Replace the placeholder KV namespace ID in `wrangler.toml`.
-4. Deploy with Wrangler.
+4. Add these GitHub repository secrets:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+5. Push to `main` or run **Deploy Worker** from the Actions tab.
+
+When an M3U file or `worker.js` is changed and pushed to `main`, GitHub Actions automatically deploys the Worker to Cloudflare.
 
 KV is optional fallback storage. GitHub files under `live/` are authoritative.
 
